@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #fdfcf8;
+    color: #1e293b;
+  }
+}
+
+.krishi-card {
+  @apply bg-white rounded-2xl border border-forest-100 shadow-sm;
+}
+
+.krishi-btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-forest-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-forest-800 disabled:opacity-50 disabled:cursor-not-allowed;
+}
+
+.krishi-btn-secondary {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl border border-forest-200 bg-white px-4 py-2.5 text-sm font-semibold text-forest-800 transition hover:bg-forest-50 disabled:opacity-50;
+}

@@ -1,0 +1,45 @@
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Keras / ML Caches & Raw Large Datasets
+.keras_cache/
+backend/models/embeddings_cache/
+datasets/raw/
+datasets/plantvillage/
+datasets/plantvillage_raw/
+*.zip
+*.tar.gz
+
+# ChromaDB & Uploads (keep trained models if desired, or track metrics)
+backend/rag/chroma_db/
+backend/uploads/
+backend/audio_cache/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,8 @@
+{
+  "include": ["backend"],
+  "exclude": ["**/__pycache__", "frontend", "datasets", ".keras_cache"],
+  "extraPaths": ["."],
+  "pythonVersion": "3.13",
+  "typeCheckingMode": "basic",
+  "reportMissingImports": true
+}
