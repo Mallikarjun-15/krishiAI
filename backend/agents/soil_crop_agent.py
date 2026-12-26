@@ -10,9 +10,9 @@ import numpy as np
 import pandas as pd
 
 from backend.config import Config
-from backend.ml.train_crop import FEATURE_COLUMNS
 from backend.services.gemini_service import generate_grounded_farmer_response
 from backend.services.treatment_service import get_crop_cultivation_info
+from backend.utils.labels import CROP_FEATURE_COLUMNS as FEATURE_COLUMNS
 
 _crop_model = None
 _crop_labels: Optional[list[str]] = None

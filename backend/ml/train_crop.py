@@ -30,8 +30,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from backend.config import Config
-
-FEATURE_COLUMNS = ["N", "P", "K", "temperature", "humidity", "ph", "rainfall"]
+from backend.utils.labels import CROP_FEATURE_COLUMNS as FEATURE_COLUMNS
 
 
 def train_crop_model(

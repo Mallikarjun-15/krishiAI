@@ -16,7 +16,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from backend.config import Config
-from backend.ml.train_crop import FEATURE_COLUMNS
+from backend.utils.labels import CROP_FEATURE_COLUMNS as FEATURE_COLUMNS
 
 
 def evaluate_crop_model() -> dict:

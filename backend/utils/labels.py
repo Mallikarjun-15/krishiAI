@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 IMAGE_SIZE = (224, 224)
+CROP_FEATURE_COLUMNS = ["N", "P", "K", "temperature", "humidity", "ph", "rainfall"]
 
 
 def parse_class_label(raw_label: str) -> tuple[str, str]:
