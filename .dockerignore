@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+.git
+.gitignore
+.keras_cache
+__pycache__
+*.pyc
+.pytest_cache
+frontend/node_modules
+frontend/dist
+datasets/plantvillage
+datasets/plantvillage_raw
+backend/rag/chroma_db
+backend/audio_cache
+backend/uploads
+backend/models/embeddings_cache

@@ -42,11 +42,20 @@ def create_app(testing: bool = False, start_scheduler: bool = True) -> Flask:
     app.config["TESTING"] = testing
     app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024  # 16 MB max upload
 
+    allowed_origins = [
+        origin.strip().rstrip("/")
+        for origin in Config.FRONTEND_URL.split(",")
+        if origin.strip()
+    ]
+    for local_origin in ("http://localhost:5173", "http://127.0.0.1:5173"):
+        if local_origin not in allowed_origins:
+            allowed_origins.append(local_origin)
+
     CORS(
         app,
         resources={
             r"/api/*": {
-                "origins": [Config.FRONTEND_URL, "http://localhost:5173", "http://127.0.0.1:5173"],
+                "origins": allowed_origins,
                 "supports_credentials": True,
             }
         },
