@@ -53,11 +53,11 @@ export function AlertBanner({ type = 'info', title, children }) {
   };
   const Icon = Icons[type] || Info;
   return (
-    <div className={`flex items-start gap-3 rounded-xl border p-4 text-sm ${styles[type] || styles.info}`}>
+    <div className={`flex items-start gap-3 rounded-xl border p-4 text-sm overflow-hidden ${styles[type] || styles.info}`}>
       <Icon className="mt-0.5 h-5 w-5 shrink-0" />
-      <div>
+      <div className="min-w-0 flex-1 break-words">
         {title && <p className="font-semibold">{title}</p>}
-        <div className="mt-0.5">{children}</div>
+        <div className="mt-0.5 break-words">{children}</div>
       </div>
     </div>
   );
