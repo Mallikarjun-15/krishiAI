@@ -2,7 +2,6 @@ services:
   - type: web
     name: krishiai-backend
     runtime: docker
-    plan: standard
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
     envVars:
