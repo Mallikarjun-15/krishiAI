@@ -8,12 +8,10 @@ from bson import ObjectId
 from flask import Blueprint, Response, g, jsonify, request, send_from_directory
 from pydantic import ValidationError
 
-from backend.agents.soil_crop_agent import get_crop_model_info, run_soil_crop_agent
 from backend.config import Config
 from backend.database.mongo import get_db
 from backend.database.schemas import SoilRecommendationRequest
 from backend.utils.auth import optional_token, token_required
-from backend.utils.pdf_report import generate_crop_report_pdf
 from backend.utils.serializers import serialize_doc
 
 crop_bp = Blueprint("crop", __name__, url_prefix="/api/crop")
@@ -22,6 +20,8 @@ crop_bp = Blueprint("crop", __name__, url_prefix="/api/crop")
 @crop_bp.get("/info")
 def crop_model_info():
     """Return Random Forest metrics and supported crop labels."""
+    from backend.agents.soil_crop_agent import get_crop_model_info
+
     return jsonify(get_crop_model_info())
 
 
@@ -48,6 +48,8 @@ def recommend_crop():
         return jsonify({"error": "Invalid soil or climate parameters.", "details": exc.errors()}), 400
 
     try:
+        from backend.agents.soil_crop_agent import run_soil_crop_agent
+
         result = run_soil_crop_agent(payload.model_dump(), language=payload.language)
     except FileNotFoundError as exc:
         return jsonify({"error": str(exc)}), 503
@@ -93,6 +95,8 @@ def download_crop_report(recommendation_id: str):
     doc = db.crop_recommendations.find_one({"_id": oid})
     if not doc:
         return jsonify({"error": "Recommendation record not found."}), 404
+
+    from backend.utils.pdf_report import generate_crop_report_pdf
 
     pdf_bytes = generate_crop_report_pdf(doc)
     return Response(

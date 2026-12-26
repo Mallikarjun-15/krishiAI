@@ -13,11 +13,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from backend.agents.crop_disease_agent import get_disease_model_info
-from backend.agents.soil_crop_agent import get_crop_model_info
 from backend.config import Config
-from backend.database.mongo import DatabaseError, check_db_health, get_db
-from backend.monitoring.notification_service import seed_initial_schemes_and_notifications
+from backend.database.mongo import DatabaseError, check_db_health
 from backend.monitoring.scheduler import start_monitoring_scheduler
 from backend.routes.auth_routes import auth_bp
 from backend.routes.chat_routes import chat_bp
@@ -70,12 +67,15 @@ def create_app(testing: bool = False, start_scheduler: bool = True) -> Flask:
     app.register_blueprint(chat_bp)
     app.register_blueprint(voice_bp)
 
+    @app.get("/")
+    def index():
+        """Root landing status for health probes and direct browser visits."""
+        return jsonify({"service": "KrishiAI Backend", "status": "ok", "health": "/api/health"})
+
     @app.get("/api/health")
     def health_check():
         """Report overall backend, ML models, Gemini, and MongoDB readiness."""
         db_status = check_db_health()
-        disease_info = get_disease_model_info()
-        crop_info = get_crop_model_info()
         return jsonify(
             {
                 "status": "ok",
@@ -84,8 +84,12 @@ def create_app(testing: bool = False, start_scheduler: bool = True) -> Flask:
                 "gemini_configured": is_gemini_configured(),
                 "gemini_model": Config.GEMINI_MODEL,
                 "models": {
-                    "disease_efficientnetb0_ready": disease_info["model_ready"],
-                    "crop_random_forest_ready": crop_info["model_ready"],
+                    "disease_efficientnetb0_ready": (
+                        Config.DISEASE_MODEL_DIR / "disease_efficientnetb0.keras"
+                    ).exists(),
+                    "crop_random_forest_ready": (
+                        Config.CROP_MODEL_DIR / "crop_rf_model.joblib"
+                    ).exists(),
                 },
             }
         )
@@ -98,19 +102,12 @@ def create_app(testing: bool = False, start_scheduler: bool = True) -> Flask:
     def handle_file_too_large(_exc):
         return jsonify({"error": "Uploaded file exceeds maximum allowed size."}), 413
 
-    # Seed verified schemes if DB is reachable, and start 8 AM IST scheduler
-    if not testing:
+    # Start 8 AM IST scheduler without blocking WSGI boot on DB seed
+    if not testing and start_scheduler:
         try:
-            db = get_db()
-            seed_initial_schemes_and_notifications(db)
+            start_monitoring_scheduler()
         except Exception as exc:
-            logger.warning("Skipping initial scheme seeding on startup: %s", exc)
-
-        if start_scheduler:
-            try:
-                start_monitoring_scheduler()
-            except Exception as exc:
-                logger.warning("Could not start monitoring scheduler: %s", exc)
+            logger.warning("Could not start monitoring scheduler: %s", exc)
 
     return app
 

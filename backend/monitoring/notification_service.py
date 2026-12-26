@@ -9,7 +9,6 @@ from pymongo import ASCENDING, DESCENDING
 from pymongo.database import Database
 
 from backend.rag.document_loader import get_seed_scheme_documents
-from backend.rag.vector_store import index_dynamic_update
 from backend.services.gemini_service import summarize_government_update_multilingual
 from backend.utils.serializers import serialize_doc
 
@@ -76,6 +75,8 @@ def save_verified_notifications(db: Database, new_notices: list[dict[str, Any]])
         saved.append(serialize_doc(record))
 
         try:
+            from backend.rag.vector_store import index_dynamic_update
+
             index_dynamic_update(
                 update_id=str(res.inserted_id),
                 title=record["title"],

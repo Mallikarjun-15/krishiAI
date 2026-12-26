@@ -7,11 +7,9 @@ from pathlib import Path
 from bson import ObjectId
 from flask import Blueprint, Response, g, jsonify, request, send_from_directory
 
-from backend.agents.crop_disease_agent import get_disease_model_info, run_disease_diagnosis
 from backend.config import Config
 from backend.database.mongo import get_db
 from backend.utils.auth import optional_token, token_required
-from backend.utils.pdf_report import generate_disease_report_pdf
 from backend.utils.serializers import serialize_doc
 
 disease_bp = Blueprint("disease", __name__, url_prefix="/api/disease")
@@ -20,6 +18,8 @@ disease_bp = Blueprint("disease", __name__, url_prefix="/api/disease")
 @disease_bp.get("/info")
 def disease_model_info():
     """Return EfficientNetB0 evaluation metrics and exact supported crops/diseases."""
+    from backend.agents.crop_disease_agent import get_disease_model_info
+
     return jsonify(get_disease_model_info())
 
 
@@ -53,6 +53,8 @@ def predict_disease():
 
     image_bytes = file.read()
     try:
+        from backend.agents.crop_disease_agent import run_disease_diagnosis
+
         result = run_disease_diagnosis(
             image_bytes=image_bytes,
             filename=file.filename,
@@ -128,6 +130,8 @@ def download_disease_report(prediction_id: str):
     doc = db.disease_predictions.find_one({"_id": oid})
     if not doc:
         return jsonify({"error": "Prediction record not found."}), 404
+
+    from backend.utils.pdf_report import generate_disease_report_pdf
 
     pdf_bytes = generate_disease_report_pdf(doc, doc.get("treatment") or {})
     return Response(

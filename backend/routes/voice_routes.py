@@ -5,10 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from flask import Blueprint, g, jsonify, request, send_from_directory
 
-from backend.agents.chatbot_agent import run_chatbot_turn
 from backend.config import Config
-from backend.services.speech_to_text import transcribe_audio_bytes
-from backend.services.text_to_speech import synthesize_speech_file
 from backend.utils.auth import optional_token
 
 voice_bp = Blueprint("voice", __name__, url_prefix="/api/voice")
@@ -26,6 +23,8 @@ def transcribe_audio():
     lang_hint = request.form.get("language")
 
     try:
+        from backend.services.speech_to_text import transcribe_audio_bytes
+
         stt = transcribe_audio_bytes(audio_bytes, suffix=suffix, language_hint=lang_hint)
         return jsonify(stt)
     except ValueError as exc:
@@ -55,6 +54,8 @@ def voice_ask():
     longitude = float(lon) if lon else None
 
     try:
+        from backend.agents.chatbot_agent import run_chatbot_turn
+
         result = run_chatbot_turn(
             message="",
             session_id=session_id,
@@ -80,6 +81,8 @@ def text_to_speech():
     language = (body.get("language") or "en").strip().lower()
     if not text:
         return jsonify({"error": "Text is required for TTS synthesis."}), 400
+
+    from backend.services.text_to_speech import synthesize_speech_file
 
     out_path = synthesize_speech_file(text, language=language)
     if out_path is None:

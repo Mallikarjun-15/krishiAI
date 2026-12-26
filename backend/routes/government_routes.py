@@ -6,7 +6,6 @@ from datetime import datetime, timezone
 from flask import Blueprint, g, jsonify, request
 from pydantic import ValidationError
 
-from backend.agents.government_scheme_agent import run_government_scheme_agent
 from backend.database.mongo import get_db
 from backend.database.schemas import MonitoringToggleRequest, SchemeQueryRequest
 from backend.monitoring.notification_service import (
@@ -53,6 +52,8 @@ def ask_scheme_question():
         payload = SchemeQueryRequest.model_validate(request.get_json(force=True, silent=True) or {})
     except ValidationError as exc:
         return jsonify({"error": "Invalid query", "details": exc.errors()}), 400
+
+    from backend.agents.government_scheme_agent import run_government_scheme_agent
 
     res = run_government_scheme_agent(query=payload.query, language=payload.language)
     return jsonify(res)

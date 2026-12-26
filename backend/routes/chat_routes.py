@@ -6,11 +6,6 @@ import json
 from flask import Blueprint, g, jsonify, request
 from pydantic import ValidationError
 
-from backend.agents.chatbot_agent import (
-    clear_user_chat_history,
-    get_user_chat_history,
-    run_chatbot_turn,
-)
 from backend.config import Config
 from backend.database.schemas import ChatRequest, SoilRecommendationRequest
 from backend.utils.auth import optional_token, token_required
@@ -54,6 +49,8 @@ def chat_message():
         if not message and not image_bytes:
             return jsonify({"error": "Provide a message or attach a crop leaf image."}), 400
 
+        from backend.agents.chatbot_agent import run_chatbot_turn
+
         result = run_chatbot_turn(
             message=message or "Please diagnose this leaf image and explain the treatment.",
             session_id=session_id,
@@ -76,6 +73,8 @@ def chat_message():
         return jsonify({"error": "Validation error", "details": exc.errors()}), 400
 
     include_tts = bool(raw_body.get("include_tts", False))
+    from backend.agents.chatbot_agent import run_chatbot_turn
+
     result = run_chatbot_turn(
         message=payload.message,
         session_id=payload.session_id,
@@ -94,6 +93,8 @@ def chat_message():
 @token_required
 def get_history():
     """Return saved chat history for the authenticated farmer."""
+    from backend.agents.chatbot_agent import get_user_chat_history
+
     session_id = request.args.get("session_id")
     limit = min(int(request.args.get("limit", "60")), 200)
     items = get_user_chat_history(g.current_user["user_id"], session_id=session_id, limit=limit)
@@ -104,6 +105,8 @@ def get_history():
 @token_required
 def delete_history():
     """Clear chat history for the authenticated farmer (optionally scoped to session_id)."""
+    from backend.agents.chatbot_agent import clear_user_chat_history
+
     session_id = request.args.get("session_id")
     deleted = clear_user_chat_history(g.current_user["user_id"], session_id=session_id)
     return jsonify({"message": "Chat history cleared.", "deleted_count": deleted})
